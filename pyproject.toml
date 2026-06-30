@@ -1,0 +1,135 @@
+[build-system]
+requires      = ["setuptools>=68.0", "wheel"]
+build-backend = "setuptools.backends.legacy:build"
+
+# ══════════════════════════════════════════════════════════════════════════════
+#  Métadonnées du projet
+# ══════════════════════════════════════════════════════════════════════════════
+[project]
+name        = "mentor-cleancode-sma"
+version     = "1.0.0"
+description = "Système Multi-Agents pour le mentorat et l'analyse automatisée du Clean Code — EMSI 2025/2026"
+readme      = "README.md"
+license     = { text = "MIT" }
+requires-python = ">=3.11"
+
+authors = [
+  { name = "Douaa Soualhine" },
+  { name = "Douae Malak"     },
+]
+
+keywords = [
+  "multi-agent", "clean-code", "RAG", "LLM",
+  "django", "n8n", "ollama", "qdrant", "EMSI",
+]
+
+classifiers = [
+  "Development Status :: 4 - Beta",
+  "Intended Audience :: Education",
+  "Programming Language :: Python :: 3.11",
+  "Framework :: Django :: 5",
+  "Topic :: Scientific/Engineering :: Artificial Intelligence",
+]
+
+# ── Dépendances Python principales ────────────────────────────────────────────
+dependencies = [
+
+  # ── Framework web ──────────────────────────────────────────────────────────
+  "django>=5.0,<6.0",
+
+  # ── Communication HTTP (appels vers webhook n8n) ───────────────────────────
+  "requests>=2.31",
+
+  # ── Client Qdrant (base vectorielle RAG) ──────────────────────────────────
+  "qdrant-client>=1.9",
+
+  # ── Client Ollama (LLM local) ──────────────────────────────────────────────
+  "ollama>=0.2",
+
+  # ── Embeddings / Sentence Transformers (indexation RAG) ───────────────────
+  "sentence-transformers>=3.0",
+
+  # ── Traitement de documents PDF (indexation clean-code.pdf) ───────────────
+  "pypdf>=4.0",
+  "langchain>=0.2",
+  "langchain-community>=0.2",
+
+  # ── Jupyter (notebook de documentation) ────────────────────────────────────
+  "jupyter>=1.0",
+  "ipykernel>=6.29",
+
+  # ── Visualisation ──────────────────────────────────────────────────────────
+  "matplotlib>=3.8",
+  "numpy>=1.26",
+
+  # ── Variables d'environnement ──────────────────────────────────────────────
+  "python-dotenv>=1.0",
+]
+
+# ── Dépendances optionnelles ──────────────────────────────────────────────────
+[project.optional-dependencies]
+
+dev = [
+  "pytest>=8.0",
+  "pytest-django>=4.8",
+  "black>=24.0",
+  "ruff>=0.4",
+  "mypy>=1.10",
+  "django-stubs>=5.0",
+]
+
+docs = [
+  "sphinx>=7.0",
+  "sphinx-rtd-theme>=2.0",
+]
+
+# ══════════════════════════════════════════════════════════════════════════════
+#  Outils de développement
+# ══════════════════════════════════════════════════════════════════════════════
+
+# ── Black (formateur de code) ─────────────────────────────────────────────────
+[tool.black]
+line-length    = 100
+target-version = ["py311"]
+include        = "\\.pyi?$"
+exclude        = "venv|migrations"
+
+# ── Ruff (linter) ─────────────────────────────────────────────────────────────
+[tool.ruff]
+line-length = 100
+target-version = "py311"
+exclude = ["venv", "migrations", ".git"]
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "N", "UP"]
+ignore = ["E501"]
+
+# ── MyPy (typage statique) ────────────────────────────────────────────────────
+[tool.mypy]
+python_version         = "3.11"
+strict                 = false
+ignore_missing_imports = true
+exclude                = ["venv/", "migrations/"]
+
+# ── Pytest ────────────────────────────────────────────────────────────────────
+[tool.pytest.ini_options]
+DJANGO_SETTINGS_MODULE = "mentor_cleancode.settings"
+pythonpath             = ["django_frontend"]
+testpaths              = ["django_frontend"]
+python_files           = ["test_*.py", "*_test.py"]
+addopts                = "-v --tb=short"
+
+# ══════════════════════════════════════════════════════════════════════════════
+#  Informations complémentaires (hors Python)
+#  Ces services sont des dépendances d'infrastructure, pas des paquets pip.
+# ══════════════════════════════════════════════════════════════════════════════
+
+# ── Services d'infrastructure ─────────────────────────────────────────────────
+# n8n       >= 1.40   — orchestrateur SMA     — npm install -g n8n
+# Ollama    >= 0.3    — inférence LLM locale  — https://ollama.ai
+# Qdrant    >= 1.9    — base vectorielle RAG  — docker pull qdrant/qdrant
+# Docker Desktop      — runtime containers   — https://docker.com
+
+# ── Modèles Ollama requis ─────────────────────────────────────────────────────
+# ollama pull llama3          (agent principal)
+# ollama pull nomic-embed-text (embeddings RAG)

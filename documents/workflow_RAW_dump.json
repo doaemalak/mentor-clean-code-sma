@@ -1,0 +1,318 @@
+[
+  {
+    "id": "w0DL5HhDGJlrsInL",
+    "name": "My workflow",
+    "active": true,
+    "nodes": [
+      {
+        "parameters": {
+          "httpMethod": "POST",
+          "path": "d61c3b3b-f0fc-4e38-ad4f-63afc74690d6",
+          "responseMode": "lastNode",
+          "options": {}
+        },
+        "type": "n8n-nodes-base.webhook",
+        "typeVersion": 2.1,
+        "position": [
+          0,
+          0
+        ],
+        "id": "1be24f33-ee4e-4b72-8574-90d05d2e3edc",
+        "name": "Webhook",
+        "webhookId": "d61c3b3b-f0fc-4e38-ad4f-63afc74690d6"
+      },
+      {
+        "parameters": {
+          "promptType": "define",
+          "text": "={{ $json.body.source_code }}",
+          "options": {
+            "systemMessage": "Tu es un mentor expert en Clean Code. Pour chaque analyse, consulte obligatoirement tes outils pour baser tes conseils sur les principes du livre Clean Code."
+          }
+        },
+        "type": "@n8n/n8n-nodes-langchain.agent",
+        "typeVersion": 3.1,
+        "position": [
+          208,
+          0
+        ],
+        "id": "e2131d28-47f8-4dc5-b636-ab3cdfa3a882",
+        "name": "AI Agent"
+      },
+      {
+        "parameters": {
+          "description": "Ce document contient les principes du livre 'Clean Code' de Robert C. Martin, incluant les règles de nommage, la taille des fonctions, les principes SOLID, DRY, et les bonnes pratiques de génie logiciel pour la maintenabilité du code."
+        },
+        "type": "@n8n/n8n-nodes-langchain.toolVectorStore",
+        "typeVersion": 1.1,
+        "position": [
+          416,
+          224
+        ],
+        "id": "26aa7479-1f55-4449-a492-f6d407135e0a",
+        "name": "Answer questions with a vector store"
+      },
+      {
+        "parameters": {
+          "qdrantCollection": {
+            "__rl": true,
+            "value": "cleancode_db",
+            "mode": "id"
+          },
+          "options": {}
+        },
+        "type": "@n8n/n8n-nodes-langchain.vectorStoreQdrant",
+        "typeVersion": 1.3,
+        "position": [
+          432,
+          448
+        ],
+        "id": "7dbd8d80-2215-4640-9a74-bd114d72cc91",
+        "name": "Qdrant Vector Store",
+        "credentials": {
+          "qdrantApi": {
+            "id": "Lh9QyuUywf2680Ed",
+            "name": "Qdrant account"
+          }
+        }
+      },
+      {
+        "parameters": {
+          "options": {}
+        },
+        "type": "@n8n/n8n-nodes-langchain.lmChatOllama",
+        "typeVersion": 1,
+        "position": [
+          208,
+          272
+        ],
+        "id": "6c902371-fd4c-495d-99c5-1ff7b067e588",
+        "name": "Ollama Chat Model",
+        "credentials": {
+          "ollamaApi": {
+            "id": "0JJNUYAxqgslCBkj",
+            "name": "Ollama account"
+          }
+        }
+      },
+      {
+        "parameters": {
+          "model": "llama3.2:latest"
+        },
+        "type": "@n8n/n8n-nodes-langchain.embeddingsOllama",
+        "typeVersion": 1,
+        "position": [
+          432,
+          592
+        ],
+        "id": "a3b8ba21-a644-42f2-ac60-92b318551a3c",
+        "name": "Embeddings Ollama",
+        "credentials": {
+          "ollamaApi": {
+            "id": "0JJNUYAxqgslCBkj",
+            "name": "Ollama account"
+          }
+        }
+      },
+      {
+        "parameters": {
+          "sessionIdType": "customKey",
+          "sessionKey": "session_1"
+        },
+        "type": "@n8n/n8n-nodes-langchain.memoryBufferWindow",
+        "typeVersion": 1.3,
+        "position": [
+          304,
+          368
+        ],
+        "id": "b113919f-ef96-4aed-9d7d-90f776646ca2",
+        "name": "Simple Memory"
+      },
+      {
+        "parameters": {
+          "options": {}
+        },
+        "type": "@n8n/n8n-nodes-langchain.lmChatOllama",
+        "typeVersion": 1,
+        "position": [
+          752,
+          448
+        ],
+        "id": "537778ce-f932-4f3d-b29a-33f817c390be",
+        "name": "Ollama Chat Model1",
+        "credentials": {
+          "ollamaApi": {
+            "id": "0JJNUYAxqgslCBkj",
+            "name": "Ollama account"
+          }
+        }
+      },
+      {
+        "parameters": {
+          "promptType": "define",
+          "text": "={{ $json.output }}",
+          "options": {
+            "systemMessage": "Tu es l'agent Correcteur. Ta mission est de prendre l'analyse faite par l'agent précédent et de réécrire le code de l'utilisateur pour qu'il respecte parfaitement les principes cités."
+          }
+        },
+        "type": "@n8n/n8n-nodes-langchain.agent",
+        "typeVersion": 3.1,
+        "position": [
+          560,
+          0
+        ],
+        "id": "f2580cc3-9a60-49e9-bb9c-1d0444f1921f",
+        "name": "AI Agent1"
+      },
+      {
+        "parameters": {
+          "promptType": "define",
+          "text": "={{ $json.output }}",
+          "options": {
+            "systemMessage": "Tu es l'agent Pédagogue. Ta mission est de lire le code corrigé par l'agent précédent et d'expliquer à l'étudiant, de manière bienveillante et pédagogique, pourquoi ces changements ont été faits. Cite un principe spécifique du livre 'Clean Code' pour justifier l'explication. Termine toujours par un petit conseil d'encouragement."
+          }
+        },
+        "type": "@n8n/n8n-nodes-langchain.agent",
+        "typeVersion": 3.1,
+        "position": [
+          912,
+          0
+        ],
+        "id": "131d2903-8524-4b66-a74e-0ec64404d5d3",
+        "name": "AI Agent2"
+      }
+    ],
+    "connections": {
+      "Webhook": {
+        "main": [
+          [
+            {
+              "node": "AI Agent",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Answer questions with a vector store": {
+        "ai_tool": [
+          [
+            {
+              "node": "AI Agent",
+              "type": "ai_tool",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Qdrant Vector Store": {
+        "ai_vectorStore": [
+          [
+            {
+              "node": "Answer questions with a vector store",
+              "type": "ai_vectorStore",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Ollama Chat Model": {
+        "ai_languageModel": [
+          [
+            {
+              "node": "AI Agent",
+              "type": "ai_languageModel",
+              "index": 0
+            },
+            {
+              "node": "AI Agent1",
+              "type": "ai_languageModel",
+              "index": 0
+            },
+            {
+              "node": "AI Agent2",
+              "type": "ai_languageModel",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Embeddings Ollama": {
+        "ai_embedding": [
+          [
+            {
+              "node": "Qdrant Vector Store",
+              "type": "ai_embedding",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Simple Memory": {
+        "ai_memory": [
+          [
+            {
+              "node": "AI Agent",
+              "type": "ai_memory",
+              "index": 0
+            },
+            {
+              "node": "AI Agent1",
+              "type": "ai_memory",
+              "index": 0
+            },
+            {
+              "node": "AI Agent2",
+              "type": "ai_memory",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Ollama Chat Model1": {
+        "ai_languageModel": [
+          [
+            {
+              "node": "Answer questions with a vector store",
+              "type": "ai_languageModel",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "AI Agent": {
+        "main": [
+          [
+            {
+              "node": "AI Agent1",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "AI Agent1": {
+        "main": [
+          [
+            {
+              "node": "AI Agent2",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      }
+    },
+    "settings": {
+      "executionOrder": "v1",
+      "binaryMode": "separate"
+    },
+    "staticData": null,
+    "pinData": {},
+    "versionId": "13ae05d6-69e6-4b10-8758-ed744e6c173d",
+    "meta": {
+      "templateCredsSetupCompleted": true
+    },
+    "createdAt": "2026-04-21 12:21:51.180",
+    "updatedAt": "2026-04-21 16:07:55.834"
+  }
+]

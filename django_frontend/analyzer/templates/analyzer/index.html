@@ -1,0 +1,572 @@
+<!DOCTYPE html>
+<html lang="fr" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Mentor Clean Code — Analyse SMA</title>
+
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            mono: ['JetBrains Mono', 'Fira Code', 'Cascadia Code', 'monospace'],
+          },
+          colors: {
+            cyan: {
+              400: '#22d3ee',
+              500: '#06b6d4',
+            },
+          },
+          animation: {
+            'pulse-slow': 'pulse 3s cubic-bezier(0.4,0,0.6,1) infinite',
+            'fade-in': 'fadeIn 0.5s ease-in-out',
+          },
+          keyframes: {
+            fadeIn: {
+              '0%'  : { opacity: '0', transform: 'translateY(12px)' },
+              '100%': { opacity: '1', transform: 'translateY(0)' },
+            },
+          },
+        },
+      },
+    }
+  </script>
+
+  <!-- JetBrains Mono (police monospace premium) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet" />
+
+  <!-- Highlight.js — coloration syntaxique Java -->
+  <link rel="stylesheet"
+        href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/atom-one-dark.min.css" />
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/java.min.js"></script>
+
+  <style>
+    /* Scrollbar personnalisée */
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: #0f172a; }
+    ::-webkit-scrollbar-thumb { background: #334155; border-radius: 3px; }
+    ::-webkit-scrollbar-thumb:hover { background: #22d3ee; }
+
+    /* Résultat highlight.js — harmonisé avec notre thème */
+    .hljs {
+      background: #0f172a !important;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.82rem;
+      line-height: 1.65;
+      border-radius: 0;
+      padding: 1.25rem;
+    }
+
+    /* Animation du spinner */
+    @keyframes spin { to { transform: rotate(360deg); } }
+    .spinner { animation: spin 0.8s linear infinite; }
+
+    /* Gradient animé sur le header */
+    .gradient-text {
+      background: linear-gradient(135deg, #22d3ee 0%, #818cf8 50%, #22d3ee 100%);
+      background-size: 200% auto;
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      animation: gradient-shift 4s ease infinite;
+    }
+    @keyframes gradient-shift {
+      0%   { background-position: 0% center; }
+      50%  { background-position: 100% center; }
+      100% { background-position: 0% center; }
+    }
+
+    /* Bordure lumineuse sur focus */
+    .glow-border:focus-within {
+      box-shadow: 0 0 0 1px #22d3ee, 0 0 20px rgba(34, 211, 238, 0.15);
+    }
+
+    /* Badge sévérité */
+    .badge-critical { background: rgba(239,68,68,0.15); color: #f87171; border: 1px solid rgba(239,68,68,0.3); }
+    .badge-high     { background: rgba(249,115,22,0.15); color: #fb923c; border: 1px solid rgba(249,115,22,0.3); }
+    .badge-medium   { background: rgba(234,179,8,0.15);  color: #fbbf24; border: 1px solid rgba(234,179,8,0.3); }
+    .badge-low      { background: rgba(34,197,94,0.15);  color: #4ade80; border: 1px solid rgba(34,197,94,0.3); }
+
+    /* Résultat fade-in */
+    .animate-fade-in { animation: fadeIn 0.6s ease-in-out; }
+  </style>
+</head>
+
+<body class="bg-slate-950 text-slate-100 min-h-screen font-sans antialiased">
+
+  <!-- ═══════════════════════════════ NAVBAR ═══════════════════════════════ -->
+  <nav class="border-b border-slate-800 bg-slate-950/80 backdrop-blur-md sticky top-0 z-50">
+    <div class="max-w-screen-xl mx-auto px-6 h-14 flex items-center justify-between">
+      <div class="flex items-center gap-3">
+        <!-- Icône terminal -->
+        <div class="w-8 h-8 rounded-lg bg-cyan-500/10 border border-cyan-500/30
+                    flex items-center justify-center">
+          <svg class="w-4 h-4 text-cyan-400" fill="none" stroke="currentColor"
+               stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round"
+                  d="M8 9l3 3-3 3m5 0h3M5 20h14a2 2 0 002-2V6a2 2 0 00-2-2H5a2
+                     2 0 00-2 2v12a2 2 0 002 2z" />
+          </svg>
+        </div>
+        <span class="font-semibold text-slate-100 tracking-tight">
+          Mentor <span class="text-cyan-400">Clean Code</span>
+        </span>
+        <span class="hidden sm:inline-block px-2 py-0.5 rounded-full text-xs
+                     bg-indigo-500/10 text-indigo-400 border border-indigo-500/20">
+          SMA · RAG · n8n
+        </span>
+      </div>
+      <div class="flex items-center gap-4 text-xs text-slate-500">
+        <span class="flex items-center gap-1.5">
+          <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse-slow"></span>
+          Ollama connecté
+        </span>
+        <span class="hidden sm:block">EMSI · 2025</span>
+      </div>
+    </div>
+  </nav>
+
+  <!-- ═══════════════════════════════ HERO ════════════════════════════════ -->
+  <header class="max-w-screen-xl mx-auto px-6 pt-12 pb-8">
+    <h1 class="text-3xl sm:text-4xl font-bold tracking-tight gradient-text mb-2">
+      Analyse de Clean Code
+    </h1>
+    <p class="text-slate-400 text-sm sm:text-base max-w-2xl">
+      Soumettez votre code Java à notre système multi-agents. Les agents
+      <span class="text-cyan-400">Clean Coder</span> et
+      <span class="text-indigo-400">Performance &amp; Sécurité</span>
+      produiront une revue de code niveau Senior Developer, ancrée sur
+      les standards industriels (SOLID, PEP8, OWASP).
+    </p>
+  </header>
+
+  <!-- ═══════════════════════════════ MAIN ════════════════════════════════ -->
+  <main class="max-w-screen-xl mx-auto px-6 pb-16 space-y-8">
+
+    <!-- ── FORMULAIRE ── -->
+    <section class="bg-slate-900 border border-slate-800 rounded-2xl overflow-hidden
+                    shadow-xl shadow-black/30">
+      <div class="px-6 py-4 border-b border-slate-800 flex items-center gap-2">
+        <div class="w-3 h-3 rounded-full bg-red-500/70"></div>
+        <div class="w-3 h-3 rounded-full bg-yellow-500/70"></div>
+        <div class="w-3 h-3 rounded-full bg-emerald-500/70"></div>
+        <span class="ml-3 text-xs text-slate-500 font-mono">code_submission.java</span>
+      </div>
+
+      <form method="POST" id="analyzeForm" class="p-6 space-y-5">
+        {% csrf_token %}
+
+        <!-- ID Étudiant -->
+        <div class="flex flex-col sm:flex-row sm:items-center gap-3">
+          <label class="text-xs font-medium text-slate-400 uppercase tracking-wider
+                        sm:w-32 shrink-0">
+            ID Étudiant
+          </label>
+          {{ form.student_id }}
+        </div>
+
+        <!-- Zone de code -->
+        <div class="glow-border rounded-xl overflow-hidden border border-slate-700
+                    transition-all duration-200">
+          {{ form.source_code }}
+        </div>
+
+        {% if form.source_code.errors %}
+          <p class="text-red-400 text-sm flex items-center gap-2">
+            <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 20 20">
+              <path fill-rule="evenodd"
+                    d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7 4a1 1 0 11-2 0
+                       1 1 0 012 0zm-1-9a1 1 0 00-1 1v4a1 1 0 102 0V6a1 1
+                       0 00-1-1z" clip-rule="evenodd"/>
+            </svg>
+            {{ form.source_code.errors.0 }}
+          </p>
+        {% endif %}
+
+        <!-- Bouton soumettre -->
+        <div class="flex items-center justify-between pt-2">
+          <p class="text-xs text-slate-600">
+            Temps d'analyse estimé : <span class="text-slate-400">30–60 secondes</span>
+          </p>
+          <button type="submit" id="submitBtn"
+                  class="group relative inline-flex items-center gap-2 px-6 py-2.5
+                         rounded-xl bg-cyan-500 hover:bg-cyan-400 text-slate-950
+                         font-semibold text-sm transition-all duration-200
+                         focus:outline-none focus:ring-2 focus:ring-cyan-400
+                         focus:ring-offset-2 focus:ring-offset-slate-900
+                         disabled:opacity-50 disabled:cursor-not-allowed
+                         shadow-lg shadow-cyan-500/25">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor"
+                 stroke-width="2.5" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round"
+                    d="M13 10V3L4 14h7v7l9-11h-7z"/>
+            </svg>
+            <span id="btnLabel">Analyser le code</span>
+            <!-- Spinner (caché par défaut) -->
+            <svg id="btnSpinner" class="w-4 h-4 hidden spinner"
+                 fill="none" viewBox="0 0 24 24">
+              <circle class="opacity-25" cx="12" cy="12" r="10"
+                      stroke="currentColor" stroke-width="4"/>
+              <path class="opacity-75" fill="currentColor"
+                    d="M4 12a8 8 0 018-8v8H4z"/>
+            </svg>
+          </button>
+        </div>
+      </form>
+    </section>
+
+    <!-- ── ERREUR ── -->
+    {% if error %}
+    <section class="animate-fade-in bg-red-950/40 border border-red-800/60
+                    rounded-2xl p-5 flex gap-4">
+      <div class="shrink-0 w-10 h-10 rounded-xl bg-red-500/10 border border-red-500/20
+                  flex items-center justify-center">
+        <svg class="w-5 h-5 text-red-400" fill="none" stroke="currentColor"
+             stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round"
+                d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667
+                   1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34
+                   16c-.77 1.333.192 3 1.732 3z"/>
+        </svg>
+      </div>
+      <div>
+        <p class="font-semibold text-red-300 mb-1">Erreur de communication</p>
+        <p class="text-sm text-red-400">{{ error }}</p>
+      </div>
+    </section>
+    {% endif %}
+
+    <!-- ── RÉSULTATS ── -->
+    {% if result %}
+    <div class="animate-fade-in space-y-6">
+
+      <!-- Score Card -->
+      <section class="grid grid-cols-2 sm:grid-cols-4 gap-4">
+
+        {% if result.score is not None %}
+        <div class="col-span-2 sm:col-span-1 bg-slate-900 border border-slate-800
+                    rounded-2xl p-5 flex flex-col items-center justify-center
+                    shadow-lg">
+          {% with s=result.score %}
+          <div class="relative w-20 h-20 mb-3">
+            <svg class="w-20 h-20 -rotate-90" viewBox="0 0 36 36">
+              <circle cx="18" cy="18" r="15.9" fill="none"
+                      stroke="#1e293b" stroke-width="3"/>
+              <circle cx="18" cy="18" r="15.9" fill="none"
+                      stroke="{% if s >= 80 %}#4ade80{% elif s >= 60 %}#22d3ee{% elif s >= 40 %}#fbbf24{% else %}#f87171{% endif %}"
+                      stroke-width="3" stroke-linecap="round"
+                      stroke-dasharray="{{ s }}, 100"/>
+            </svg>
+            <span class="absolute inset-0 flex items-center justify-center
+                         font-bold text-xl text-slate-100">{{ s }}</span>
+          </div>
+          {% endwith %}
+          <p class="text-xs text-slate-500 uppercase tracking-wider">Score global</p>
+          {% if result.grade %}
+          <span class="mt-2 px-3 py-0.5 rounded-full text-sm font-bold
+                       {% if result.grade == 'A+' or result.grade == 'A' %}
+                         bg-emerald-500/10 text-emerald-400 border border-emerald-500/20
+                       {% elif result.grade == 'B' %}
+                         bg-cyan-500/10 text-cyan-400 border border-cyan-500/20
+                       {% elif result.grade == 'C' %}
+                         bg-yellow-500/10 text-yellow-400 border border-yellow-500/20
+                       {% else %}
+                         bg-red-500/10 text-red-400 border border-red-500/20
+                       {% endif %}">
+            Grade {{ result.grade }}
+          </span>
+          {% endif %}
+        </div>
+        {% endif %}
+
+        <!-- Statuts agents -->
+        <div class="col-span-2 sm:col-span-3 bg-slate-900 border border-slate-800
+                    rounded-2xl p-5">
+          <p class="text-xs font-medium text-slate-500 uppercase tracking-wider mb-3">
+            Statut des agents
+          </p>
+          <div class="space-y-2">
+            {% for agent, status in result.agents_status.items %}
+            <div class="flex items-center justify-between">
+              <span class="text-sm text-slate-300 capitalize">
+                {{ agent|cut:"_" }}
+              </span>
+              <span class="text-xs px-2 py-0.5 rounded-full
+                {% if status == 'success' %}
+                  bg-emerald-500/10 text-emerald-400 border border-emerald-500/20
+                {% elif status == 'fallback' %}
+                  bg-yellow-500/10 text-yellow-400 border border-yellow-500/20
+                {% else %}
+                  bg-red-500/10 text-red-400 border border-red-500/20
+                {% endif %}">
+                {{ status }}
+              </span>
+            </div>
+            {% empty %}
+            <p class="text-sm text-slate-600 italic">—</p>
+            {% endfor %}
+          </div>
+          {% if result.job_id %}
+          <p class="mt-3 text-xs text-slate-600 font-mono truncate">
+            job: {{ result.job_id }}
+          </p>
+          {% endif %}
+        </div>
+      </section>
+
+      <!-- ── COLONNES : Code Original | Code Corrigé ── -->
+      <section>
+        <h2 class="text-sm font-semibold text-slate-400 uppercase tracking-wider mb-3
+                   flex items-center gap-2">
+          <svg class="w-4 h-4 text-cyan-400" fill="none" stroke="currentColor"
+               stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round"
+                  d="M10 20l4-16m4 4l4 4-4 4M6 16l-4-4 4-4"/>
+          </svg>
+          Comparaison du code
+        </h2>
+
+        <div class="grid grid-cols-1 xl:grid-cols-2 gap-4">
+
+          <!-- Colonne gauche : Code Original -->
+          <div class="bg-slate-900 border border-slate-800 rounded-2xl overflow-hidden
+                      flex flex-col">
+            <div class="px-4 py-2.5 border-b border-slate-800 flex items-center
+                        justify-between bg-slate-900">
+              <div class="flex items-center gap-2">
+                <div class="w-2.5 h-2.5 rounded-full bg-yellow-500/60"></div>
+                <span class="text-xs font-medium text-slate-400">Code original</span>
+              </div>
+              <span class="text-xs text-slate-600 font-mono">Java</span>
+            </div>
+            <div class="overflow-auto max-h-[520px] flex-1">
+              <pre class="!m-0 !rounded-none"><code class="language-java">{{ result.original_code }}</code></pre>
+            </div>
+          </div>
+
+          <!-- Colonne droite : Code Corrigé -->
+          <div class="bg-slate-900 border border-cyan-500/20 rounded-2xl overflow-hidden
+                      flex flex-col shadow-lg shadow-cyan-500/5">
+            <div class="px-4 py-2.5 border-b border-cyan-500/10 flex items-center
+                        justify-between bg-slate-900">
+              <div class="flex items-center gap-2">
+                <div class="w-2.5 h-2.5 rounded-full bg-cyan-400"></div>
+                <span class="text-xs font-medium text-cyan-400">Code corrigé</span>
+                <span class="text-xs px-1.5 py-0.5 rounded bg-cyan-500/10
+                             text-cyan-400 border border-cyan-500/20">
+                  Agent Clean Coder
+                </span>
+              </div>
+              <!-- Bouton Copier -->
+              <button onclick="copyCode(this)" data-code="{{ result.corrected_code|escapejs }}"
+                      class="text-xs text-slate-500 hover:text-cyan-400 transition-colors
+                             flex items-center gap-1">
+                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor"
+                     stroke-width="2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round"
+                        d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012
+                           2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2
+                           0 00-2 2v8a2 2 0 002 2z"/>
+                </svg>
+                Copier
+              </button>
+            </div>
+            <div class="overflow-auto max-h-[520px] flex-1">
+              {% if result.corrected_code %}
+                <pre class="!m-0 !rounded-none"><code class="language-java">{{ result.corrected_code }}</code></pre>
+              {% else %}
+                <div class="flex flex-col items-center justify-center h-40 text-slate-600">
+                  <svg class="w-8 h-8 mb-2" fill="none" stroke="currentColor"
+                       stroke-width="1.5" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round"
+                          d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0
+                             012-2h5.586a1 1 0 01.707.293l5.414 5.414a1
+                             1 0 01.293.707V19a2 2 0 01-2 2z"/>
+                  </svg>
+                  <p class="text-sm">Aucun code corrigé fourni par l'agent</p>
+                </div>
+              {% endif %}
+            </div>
+          </div>
+
+        </div>
+      </section>
+
+      <!-- ── PROBLÈMES DÉTECTÉS ── -->
+      {% if result.issues %}
+      <section>
+        <h2 class="text-sm font-semibold text-slate-400 uppercase tracking-wider mb-3
+                   flex items-center gap-2">
+          <svg class="w-4 h-4 text-red-400" fill="none" stroke="currentColor"
+               stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round"
+                  d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667
+                     1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34
+                     16c-.77 1.333.192 3 1.732 3z"/>
+          </svg>
+          Problèmes détectés
+        </h2>
+        <div class="space-y-3">
+          {% for issue in result.issues %}
+          <div class="bg-slate-900 border border-slate-800 rounded-xl p-4
+                      flex gap-4 items-start">
+            <!-- Rang -->
+            <div class="shrink-0 w-7 h-7 rounded-lg bg-slate-800 border
+                        border-slate-700 flex items-center justify-center
+                        text-xs font-bold text-slate-400">
+              {{ forloop.counter }}
+            </div>
+            <div class="flex-1 min-w-0">
+              <div class="flex flex-wrap items-center gap-2 mb-1.5">
+                {% if issue.severity %}
+                <span class="text-xs px-2 py-0.5 rounded-full font-medium
+                  {% if issue.severity == 'CRITICAL' %}badge-critical
+                  {% elif issue.severity == 'HIGH' %}badge-high
+                  {% elif issue.severity == 'MEDIUM' %}badge-medium
+                  {% else %}badge-low{% endif %}">
+                  {{ issue.severity }}
+                </span>
+                {% endif %}
+                {% if issue.source_agent %}
+                <span class="text-xs text-slate-500">{{ issue.source_agent }}</span>
+                {% endif %}
+              </div>
+              <p class="text-sm text-slate-200">
+                {{ issue.issue|default:issue.description|default:issue }}
+              </p>
+              {% if issue.citation %}
+              <p class="mt-1.5 text-xs text-slate-500 italic flex items-center gap-1">
+                <svg class="w-3 h-3" fill="none" stroke="currentColor"
+                     stroke-width="2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round"
+                        d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168
+                           5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477
+                           4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0
+                           3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5
+                           18c-1.746 0-3.332.477-4.5 1.253"/>
+                </svg>
+                {{ issue.citation }}
+              </p>
+              {% endif %}
+            </div>
+          </div>
+          {% endfor %}
+        </div>
+      </section>
+      {% endif %}
+
+      <!-- ── FEEDBACK PÉDAGOGIQUE ── -->
+      {% if result.explanations %}
+      <section class="bg-gradient-to-br from-indigo-950/40 to-slate-900
+                      border border-indigo-800/30 rounded-2xl overflow-hidden">
+        <div class="px-5 py-3.5 border-b border-indigo-800/20 flex items-center gap-3">
+          <div class="w-8 h-8 rounded-xl bg-indigo-500/10 border border-indigo-500/20
+                      flex items-center justify-center">
+            <svg class="w-4 h-4 text-indigo-400" fill="none" stroke="currentColor"
+                 stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round"
+                    d="M9.663 17h4.673M12 3v1m6.364 1.636l-.707.707M21 12h-1M4
+                       12H3m1.343-5.657l-.707-.707m2.828 9.9a5 5 0 117.072 0l-.548.547A3.374
+                       3.374 0 0014 18.469V19a2 2 0 11-4 0v-.531c0-.895-.356-1.754-.988-2.386l-.548-.547z"/>
+            </svg>
+          </div>
+          <div>
+            <p class="text-sm font-semibold text-indigo-300">
+              Feedback pédagogique — Agent Mentor Socratique
+            </p>
+            <p class="text-xs text-slate-500">
+              Réflexion guidée · Pas de solution directe
+            </p>
+          </div>
+        </div>
+        <div class="p-5">
+          <div class="text-sm text-slate-300 leading-relaxed whitespace-pre-wrap">{{ result.explanations }}</div>
+        </div>
+      </section>
+      {% endif %}
+
+      <!-- ── OBSERVATIONS POSITIVES ── -->
+      {% if result.positive_observations %}
+      <section class="bg-emerald-950/30 border border-emerald-800/30
+                      rounded-2xl p-5">
+        <h3 class="text-sm font-semibold text-emerald-400 mb-3 flex items-center gap-2">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor"
+               stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round"
+                  d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/>
+          </svg>
+          Points positifs
+        </h3>
+        <ul class="space-y-1.5">
+          {% for obs in result.positive_observations %}
+          <li class="text-sm text-emerald-300/80 flex items-start gap-2">
+            <span class="text-emerald-500 mt-0.5">✓</span>
+            {{ obs }}
+          </li>
+          {% endfor %}
+        </ul>
+      </section>
+      {% endif %}
+
+    </div>
+    {% endif %}
+    <!-- FIN RÉSULTATS -->
+
+  </main>
+
+  <!-- ═══════════════════════════════ FOOTER ═══════════════════════════════ -->
+  <footer class="border-t border-slate-800 py-5">
+    <div class="max-w-screen-xl mx-auto px-6 flex flex-col sm:flex-row
+                items-center justify-between gap-3 text-xs text-slate-600">
+      <span>Mentor Clean Code · Système Multi-Agents · EMSI 2025</span>
+      <span class="flex items-center gap-4">
+        <span>n8n · Ollama · Qdrant · RAG</span>
+        <span class="flex items-center gap-1.5">
+          <span class="w-1.5 h-1.5 rounded-full bg-slate-600"></span>
+          Django 5
+        </span>
+      </span>
+    </div>
+  </footer>
+
+  <!-- ═══════════════════════════════ SCRIPTS ══════════════════════════════ -->
+  <script>
+    // Initialiser highlight.js sur tous les blocs de code
+    document.addEventListener('DOMContentLoaded', () => {
+      document.querySelectorAll('pre code').forEach(block => {
+        hljs.highlightElement(block);
+      });
+    });
+
+    // Spinner sur soumission du formulaire
+    const form      = document.getElementById('analyzeForm');
+    const btn       = document.getElementById('submitBtn');
+    const btnLabel  = document.getElementById('btnLabel');
+    const btnSpinner= document.getElementById('btnSpinner');
+
+    form.addEventListener('submit', () => {
+      const code = document.querySelector('textarea[name="source_code"]').value.trim();
+      if (!code) return;
+      btn.disabled       = true;
+      btnLabel.textContent = 'Analyse en cours…';
+      btnSpinner.classList.remove('hidden');
+    });
+
+    // Copier le code corrigé dans le presse-papiers
+    function copyCode(btn) {
+      const code = btn.dataset.code;
+      navigator.clipboard.writeText(code).then(() => {
+        const original = btn.innerHTML;
+        btn.innerHTML = '<svg class="w-3.5 h-3.5 inline text-emerald-400 mr-1" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg><span class="text-emerald-400">Copié !</span>';
+        setTimeout(() => { btn.innerHTML = original; }, 2000);
+      });
+    }
+  </script>
+
+</body>
+</html>

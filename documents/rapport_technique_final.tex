@@ -1,0 +1,671 @@
+\documentclass[12pt,a4paper]{article}
+
+% ── Encodage & langue ─────────────────────────────────────────────────────────
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[french]{babel}
+
+% ── Mise en page ──────────────────────────────────────────────────────────────
+\usepackage[top=2.5cm, bottom=2.5cm, left=2.5cm, right=2.5cm]{geometry}
+\usepackage{setspace}
+\onehalfspacing
+
+% ── Typographie ───────────────────────────────────────────────────────────────
+\usepackage{lmodern}
+\usepackage{microtype}
+
+% ── Couleurs & boîtes ─────────────────────────────────────────────────────────
+\usepackage[dvipsnames]{xcolor}
+\usepackage{tcolorbox}
+\tcbuselibrary{listings, skins, breakable}
+\usepackage{mdframed}
+
+% ── Code source ───────────────────────────────────────────────────────────────
+\usepackage{listings}
+
+\definecolor{codebg}{HTML}{1E293B}
+\definecolor{codetext}{HTML}{E2E8F0}
+\definecolor{codecomment}{HTML}{64748B}
+\definecolor{codekeyword}{HTML}{38BDF8}
+\definecolor{codestring}{HTML}{A3E635}
+\definecolor{codenumber}{HTML}{FB923C}
+
+\lstdefinestyle{darkstyle}{
+  backgroundcolor=\color{codebg},
+  basicstyle=\ttfamily\small\color{codetext},
+  commentstyle=\color{codecomment}\itshape,
+  keywordstyle=\color{codekeyword}\bfseries,
+  stringstyle=\color{codestring},
+  numberstyle=\tiny\color{codenumber},
+  numbers=left,
+  numbersep=10pt,
+  breaklines=true,
+  breakatwhitespace=false,
+  tabsize=4,
+  showspaces=false,
+  showstringspaces=false,
+  frame=single,
+  rulecolor=\color{codekeyword!40},
+  captionpos=b,
+}
+\lstset{style=darkstyle}
+
+% ── Graphiques & tableaux ─────────────────────────────────────────────────────
+\usepackage{graphicx}
+\usepackage{float}
+\usepackage{booktabs}
+\usepackage{tabularx}
+\usepackage{array}
+\usepackage{longtable}
+
+% ── Liens hypertexte ──────────────────────────────────────────────────────────
+\usepackage[colorlinks=true, linkcolor=MidnightBlue, urlcolor=MidnightBlue,
+            citecolor=MidnightBlue]{hyperref}
+
+% ── En-têtes & pieds de page ──────────────────────────────────────────────────
+\usepackage{fancyhdr}
+\pagestyle{fancy}
+\fancyhf{}
+\rhead{\textit{Mentor Clean Code — Rapport Technique}}
+\lhead{\textit{EMSI — 2025/2026}}
+\cfoot{\thepage}
+\renewcommand{\headrulewidth}{0.4pt}
+
+% ── Titres de section ─────────────────────────────────────────────────────────
+\usepackage{titlesec}
+\titleformat{\section}{\Large\bfseries\color{MidnightBlue}}{\thesection.}{0.8em}{}[\vspace{-0.3em}\rule{\linewidth}{0.5pt}]
+\titleformat{\subsection}{\large\bfseries\color{MidnightBlue!80}}{\thesubsection.}{0.6em}{}
+\titleformat{\subsubsection}{\normalsize\bfseries\color{MidnightBlue!60}}{\thesubsubsection.}{0.5em}{}
+
+% ── Divers ────────────────────────────────────────────────────────────────────
+\usepackage{enumitem}
+\usepackage{amsmath}
+\usepackage{tikz}
+\usetikzlibrary{shapes.geometric, arrows.meta, positioning, calc}
+
+% ─────────────────────────────────────────────────────────────────────────────
+%  PAGE DE TITRE
+% ─────────────────────────────────────────────────────────────────────────────
+\begin{document}
+
+\begin{titlepage}
+  \centering
+  \vspace*{1cm}
+
+  {\scshape\Large École Marocaine des Sciences de l'Ingénieur (EMSI) \par}
+  \vspace{0.3cm}
+  {\large Filière : Ingénierie de l'Intelligence Artificielle \par}
+  \vspace{0.3cm}
+  {\large Année universitaire : 2025--2026 \par}
+
+  \vspace{1.5cm}
+  \rule{\linewidth}{1.5pt}\\[0.6em]
+  {\Huge\bfseries\color{MidnightBlue}
+    Mentor Clean Code \par}
+  {\Large\bfseries
+    Système Multi-Agents pour le Mentorat et l'Analyse Automatisée du Code \par}
+  \rule{\linewidth}{1.5pt}
+
+  \vspace{1.5cm}
+
+  \begin{tcolorbox}[colback=MidnightBlue!5, colframe=MidnightBlue, width=0.75\linewidth,
+                    title={\bfseries Réalisé par}, fonttitle=\large]
+    \centering
+    \textbf{Douaa Soualhine} \\[0.3em]
+    \textbf{Douae Malak}
+  \end{tcolorbox}
+
+  \vspace{1.5cm}
+
+  {\large \textbf{Rapport Technique Final} \par}
+  \vspace{0.4cm}
+  {\normalsize Projet de Système Multi-Agents (SMA) \par}
+
+  \vfill
+
+  {\large \today \par}
+\end{titlepage}
+
+% ─────────────────────────────────────────────────────────────────────────────
+%  TABLE DES MATIÈRES
+% ─────────────────────────────────────────────────────────────────────────────
+\tableofcontents
+\newpage
+
+% ─────────────────────────────────────────────────────────────────────────────
+\section{Introduction}
+% ─────────────────────────────────────────────────────────────────────────────
+
+\subsection{Contexte et problématique}
+
+La qualité du code source est un enjeu majeur dans la formation des ingénieurs logiciels. Les principes du \emph{Clean Code}, popularisés par Robert C. Martin, définissent un ensemble de bonnes pratiques visant à produire un code lisible, maintenable et robuste. Or, dans un cadre académique, l'acquisition de ces réflexes est souvent freinée par l'absence de retours personnalisés, immédiats et pédagogiques.
+
+La correction manuelle d'un enseignant, aussi experte soit-elle, ne peut être disponible à toute heure ni s'adapter au rythme individuel de chaque étudiant. Ce constat soulève une problématique centrale~:
+
+\begin{mdframed}[backgroundcolor=MidnightBlue!8, linecolor=MidnightBlue, linewidth=1.5pt, innertopmargin=8pt, innerbottommargin=8pt]
+  \textit{Comment fournir à un étudiant en ingénierie un retour pédagogique automatique, contextualisé et fondé sur les standards du Clean Code, sans se substituer à l'effort de compréhension qu'il doit fournir ?}
+\end{mdframed}
+
+\subsection{Objectifs du projet}
+
+Le projet \textbf{Mentor Clean Code} répond à cette problématique en proposant une plateforme de mentorat intelligent articulée autour de trois objectifs~:
+
+\begin{enumerate}[label=\textbf{O\arabic*.}]
+  \item \textbf{Analyser} automatiquement du code Java soumis par un étudiant selon les principes Clean Code.
+  \item \textbf{Guider} l'étudiant via un retour pédagogique de style socratique, sans lui livrer la solution complète.
+  \item \textbf{Évaluer} objectivement la qualité du code par un score numérique et une mention, ancré dans une base de connaissances extraite d'ouvrages de référence.
+\end{enumerate}
+
+\subsection{Approche adoptée}
+
+Pour atteindre ces objectifs, nous avons conçu une architecture hybride combinant~:
+\begin{itemize}
+  \item Un \textbf{Système Multi-Agents (SMA)} orchestré par n8n, avec des agents spécialisés aux rôles complémentaires.
+  \item Un pipeline \textbf{RAG} (\emph{Retrieval-Augmented Generation}) appuyé sur Qdrant pour ancrer les réponses dans des standards documentés.
+  \item Un \textbf{LLM local} (Ollama) pour l'inférence, garantissant la confidentialité des soumissions étudiantes.
+  \item Une \textbf{interface web} Django servant de point d'entrée unique et d'orchestrateur de la communication avec le pipeline.
+\end{itemize}
+
+\newpage
+
+% ─────────────────────────────────────────────────────────────────────────────
+\section{Conception et Architecture}
+% ─────────────────────────────────────────────────────────────────────────────
+
+\subsection{Vue d'ensemble de l'architecture}
+
+L'architecture du système s'articule en quatre couches fonctionnelles communicant de manière séquentielle et synchrone~:
+
+\begin{enumerate}
+  \item \textbf{Couche présentation} : Interface web Django (navigateur étudiant).
+  \item \textbf{Couche métier} : Vue Django (\texttt{views.py}) assurant la validation, la sérialisation et la communication avec le pipeline.
+  \item \textbf{Couche orchestration} : Workflow n8n coordonnant l'exécution des agents IA.
+  \item \textbf{Couche inférence \& mémoire} : Ollama (LLM) + Qdrant (base vectorielle RAG).
+\end{enumerate}
+
+\vspace{0.5cm}
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[
+  node distance=1.2cm and 2cm,
+  box/.style={rectangle, rounded corners=4pt, draw=MidnightBlue, fill=MidnightBlue!10,
+              text width=3.8cm, align=center, minimum height=1cm, font=\small},
+  agent/.style={rectangle, rounded corners=4pt, draw=Sepia, fill=Sepia!10,
+                text width=3.2cm, align=center, minimum height=0.9cm, font=\small},
+  db/.style={cylinder, shape border rotate=90, draw=ForestGreen, fill=ForestGreen!10,
+             minimum height=1cm, minimum width=2.5cm, align=center, font=\small},
+  arr/.style={-Stealth, thick, MidnightBlue},
+]
+
+\node[box] (browser) {\textbf{Navigateur}\\ Formulaire HTML};
+\node[box, below=of browser] (django) {\textbf{Django}\\ \texttt{views.py}};
+\node[box, below=of django] (webhook) {\textbf{n8n Webhook}\\ \texttt{localhost:5678}};
+\node[agent, below left=1.2cm and 1cm of webhook] (agent1) {\textbf{Agent}\\ Clean Coder};
+\node[agent, below=1.2cm of webhook] (agent2) {\textbf{Agent}\\ Mentor Socratique};
+\node[agent, below right=1.2cm and 1cm of webhook] (agent3) {\textbf{Agent}\\ Scoring};
+\node[db, below=1.5cm of agent2] (qdrant) {\textbf{Qdrant}\\ Base RAG};
+\node[box, right=2.5cm of qdrant] (ollama) {\textbf{Ollama}\\ Inférence LLM};
+
+\draw[arr] (browser) -- node[right, font=\scriptsize]{POST code Java} (django);
+\draw[arr] (django) -- node[right, font=\scriptsize]{JSON payload} (webhook);
+\draw[arr] (webhook) -- (agent1);
+\draw[arr] (webhook) -- (agent2);
+\draw[arr] (webhook) -- (agent3);
+\draw[arr] (agent1) -- (qdrant);
+\draw[arr] (agent2) -- (qdrant);
+\draw[arr] (qdrant) -- (ollama);
+\draw[arr, dashed, bend right=30] (agent1) to node[left, font=\scriptsize]{résultat} (django);
+\draw[arr, dashed, bend left=30] (agent2) to node[right, font=\scriptsize]{résultat} (django);
+\end{tikzpicture}
+\caption{Diagramme logique de l'architecture Mentor Clean Code}
+\end{figure}
+
+\subsection{Justification des choix technologiques}
+
+\subsubsection{n8n comme orchestrateur SMA}
+
+n8n est une plateforme d'automatisation de flux de travail (\emph{workflow automation}) \emph{open-source} qui permet de connecter visuellement des services et des agents IA. Son choix pour ce projet se justifie par~:
+
+\begin{itemize}
+  \item La \textbf{modularité visuelle} : chaque agent est un nœud indépendant, facilement reconfigurable.
+  \item Le support natif des \textbf{nœuds AI Agent} avec gestion de la mémoire conversationnelle.
+  \item La capacité à exposer un \textbf{Webhook HTTP} synchrone attendant la fin de l'exécution complète du pipeline avant de répondre (mode \texttt{Last Node}).
+  \item L'intégration prête à l'emploi avec Ollama et Qdrant via des nœuds dédiés.
+\end{itemize}
+
+\subsubsection{Ollama pour l'inférence locale}
+
+Ollama permet d'exécuter des LLM (\emph{Large Language Models}) entièrement en local, sans appel à une API distante. Cela garantit~:
+\begin{itemize}
+  \item La \textbf{confidentialité} des soumissions étudiantes (le code ne quitte pas le serveur local).
+  \item L'\textbf{indépendance} vis-à-vis d'abonnements à des services tiers.
+  \item La possibilité de choisir librement le modèle (Llama 3, Mistral, CodeLlama, etc.).
+\end{itemize}
+
+\subsubsection{Qdrant pour le pipeline RAG}
+
+Qdrant est une base de données vectorielle haute performance. Dans notre pipeline~:
+\begin{itemize}
+  \item Le document \texttt{clean-code.pdf} (ouvrage de référence sur les standards Clean Code) est indexé sous forme de vecteurs d'embeddings.
+  \item À chaque analyse, les agents interrogent Qdrant pour retrouver les passages les plus pertinents en lien avec les violations détectées dans le code soumis.
+  \item Ce mécanisme de \textbf{Retrieval-Augmented Generation} permet d'ancrer les retours des agents dans des règles documentées et vérifiables, plutôt que dans des hallucinations du LLM.
+\end{itemize}
+
+\subsubsection{Django comme interface web}
+
+Django fournit un cadre MVC robuste pour exposer l'interface utilisateur et gérer la communication HTTP avec n8n. Sa couche de formulaires (\texttt{forms.py}) assure la validation côté serveur des entrées étudiantes.
+
+\newpage
+
+% ─────────────────────────────────────────────────────────────────────────────
+\section{Réalisation et Implémentation}
+% ─────────────────────────────────────────────────────────────────────────────
+
+\subsection{Interface web Django}
+
+\subsubsection{Formulaire de soumission (\texttt{forms.py})}
+
+L'interface de soumission est construite autour d'un formulaire Django (\texttt{CodeAnalyzerForm}) comportant deux champs~:
+
+\begin{itemize}
+  \item \textbf{\texttt{student\_id}} : Identifiant optionnel de l'étudiant (format \texttt{EMSI-AAAA-NNN}), utile pour le suivi des soumissions. En l'absence de valeur, le système substitue \texttt{"anonymous"}.
+  \item \textbf{\texttt{source\_code}} : Zone de texte principale (22 lignes) dans laquelle l'étudiant colle son code Java. Le champ est marqué \texttt{required} et stylisé avec Tailwind CSS en thème sombre.
+\end{itemize}
+
+\begin{lstlisting}[language=Python, caption={Extrait de \texttt{forms.py} — définition du formulaire}]
+class CodeAnalyzerForm(forms.Form):
+    student_id = forms.CharField(
+        max_length=50,
+        required=False,
+        initial="EMSI-2024-001",
+        label="ID Etudiant",
+    )
+    source_code = forms.CharField(
+        label="Code source Java",
+        widget=forms.Textarea(attrs={"rows": 22}),
+    )
+\end{lstlisting}
+
+\subsubsection{Configuration Django (\texttt{settings.py})}
+
+La configuration du projet définit les paramètres locaux suivants~:
+
+\begin{table}[H]
+\centering
+\begin{tabularx}{\linewidth}{>{\ttfamily}l X}
+\toprule
+\textbf{Paramètre} & \textbf{Valeur / Rôle} \\
+\midrule
+\texttt{LANGUAGE\_CODE} & \texttt{fr-fr} — localisation française de l'interface Django \\
+\texttt{TIME\_ZONE}     & \texttt{Africa/Casablanca} — fuseau horaire du serveur \\
+\texttt{DATABASES}      & SQLite3 — base légère suffisante en développement \\
+\texttt{DEBUG}          & \texttt{True} — affichage des erreurs détaillées \\
+\texttt{ALLOWED\_HOSTS} & \texttt{localhost, 127.0.0.1} — déploiement local uniquement \\
+\bottomrule
+\end{tabularx}
+\caption{Paramètres clés de \texttt{settings.py}}
+\end{table}
+
+\subsection{Communication Django $\leftrightarrow$ n8n (\texttt{views.py})}
+
+\subsubsection{Endpoint et payload JSON}
+
+La vue principale \texttt{analyze(request)} est le cœur de l'application. Lors d'une soumission POST, elle construit un payload JSON structuré et l'envoie via une requête HTTP au webhook n8n~:
+
+\begin{lstlisting}[language=Python, caption={Construction du payload et appel HTTP vers n8n}]
+N8N_WEBHOOK_URL = (
+    "http://localhost:5678/webhook/d61c3b3b-f0fc-4e38-ad4f-63afc74690d6"
+)
+REQUEST_TIMEOUT = 300  # secondes
+
+payload = {
+    "student_id" : student_id,   # ex: "EMSI-2024-042"
+    "language"   : "java",
+    "source_code": original_code,
+}
+
+response = requests.post(
+    N8N_WEBHOOK_URL,
+    json=payload,
+    timeout=REQUEST_TIMEOUT,
+    headers={"Content-Type": "application/json"},
+)
+response.raise_for_status()
+\end{lstlisting}
+
+\subsubsection{Justification du timeout à 300 secondes}
+
+\begin{tcolorbox}[colback=orange!8, colframe=orange!60!black, title={\bfseries Décision technique — Timeout de 300 secondes}, breakable]
+La constante \texttt{REQUEST\_TIMEOUT = 300} (ligne 15 de \texttt{views.py}) résulte d'une observation empirique lors des tests~: le pipeline complet (chargement du modèle Ollama en mémoire GPU/CPU, interrogation Qdrant, génération par deux à trois agents en séquence) nécessite entre \textbf{3 et 5 minutes} pour un premier appel à froid (\emph{cold start}).
+
+\medskip
+Sans ce délai étendu, la bibliothèque \texttt{requests} lèverait une exception \texttt{ReadTimeout} avant que n8n n'ait pu renvoyer sa réponse. La valeur de 300 secondes constitue une borne supérieure conservatrice couvrant les cas les plus défavorables (modèle non encore chargé, code source volumineux).
+
+\medskip
+\textbf{Note :} le fichier \texttt{settings.py} contient également un paramètre \texttt{N8N\_TIMEOUT = 90}, héritage d'une version antérieure du projet. La valeur effectivement utilisée dans les appels HTTP est celle déclarée dans \texttt{views.py} (\texttt{REQUEST\_TIMEOUT = 300}).
+\end{tcolorbox}
+
+\subsubsection{Gestion des erreurs}
+
+La vue implémente un bloc \texttt{try/except} à cinq branches couvrant l'ensemble des défaillances possibles~:
+
+\begin{table}[H]
+\centering
+\begin{tabularx}{\linewidth}{>{\ttfamily}l X}
+\toprule
+\textbf{Exception} & \textbf{Signification et message affiché} \\
+\midrule
+\texttt{Timeout}        & Ollama encore en cours de chargement — invite à réessayer \\
+\texttt{ConnectionError}& n8n non démarré ou workflow non publié \\
+\texttt{HTTPError}      & Webhook inactif ou mal configuré dans n8n \\
+\texttt{JSONDecodeError}& Nœud de sortie du workflow ne renvoie pas de JSON valide \\
+\texttt{Exception}      & Erreur générique loguée via \texttt{logger.exception} \\
+\bottomrule
+\end{tabularx}
+\caption{Stratégie de gestion des erreurs dans \texttt{views.py}}
+\end{table}
+
+Un cas particulier est traité séparément~: la réponse asynchrone de n8n. Si le webhook est configuré en mode \texttt{"On Received"} au lieu de \texttt{"Last Node"}, n8n répond immédiatement avec \texttt{\{"message": "Workflow was started"\}} avant la fin du traitement. La fonction \texttt{\_is\_async\_response()} détecte ce cas et affiche un message de configuration guidant l'utilisateur.
+
+\subsection{Parsing de la réponse brute — la fonction \texttt{\_normalize\_response}}
+
+\subsubsection{Problème à résoudre}
+
+n8n renvoie la réponse des agents sous la forme d'un texte libre semi-structuré de la forme~:
+
+\begin{lstlisting}[language={}, caption={Exemple de réponse brute renvoyée par n8n}]
+[
+  {
+    "output": "Voici le code corrige :\n```java\npublic class Calculator {\n
+    private int compute(int a, int b) {\n        return a + b;\n    }\n}\n```\n\n
+    Commentaire : la methode a ete renommee pour respecter le principe Single
+    Responsibility.\n\nScore : 82/100"
+  }
+]
+\end{lstlisting}
+
+Ce format n'est pas directement exploitable par le template Django~: il faut en extraire le code Java, le feedback pédagogique et le score de façon fiable.
+
+\subsubsection{Solution — Expressions régulières}
+
+La fonction \texttt{\_normalize\_response()} orchestre cette extraction en cinq étapes~:
+
+\begin{lstlisting}[language=Python, caption={Expressions régulières déclarées dans \texttt{views.py}}]
+# 1. Capture les blocs ```java...``` ou ``` ... ``` (langage optionnel)
+_CODE_BLOCK_RE = re.compile(
+    r"```(?:[a-zA-Z]+)?\s*\n?(.*?)```",
+    re.DOTALL,   # indispensable : le code contient des \n
+)
+
+# 2. Detecte un score : "Score : 78/100" ou "score: 78" (insensible a la casse)
+_SCORE_RE = re.compile(r"\bscore\s*[:\-–]\s*(\d{1,3})", re.IGNORECASE)
+
+# 3. Detecte une reponse asynchrone n8n
+_ASYNC_PATTERNS = re.compile(
+    r"workflow was started|execution started|accepted",
+    re.IGNORECASE,
+)
+\end{lstlisting}
+
+\begin{lstlisting}[language=Python, caption={Corps de \texttt{\_normalize\_response} — les cinq étapes}]
+def _normalize_response(raw: dict | list) -> dict:
+    # Etape 1 : depiler la liste n8n [{"output": ...}]
+    if isinstance(raw, list):
+        raw = raw[0] if raw else {}
+
+    # Etape 2 : lire le texte brut (cles possibles: output, text, message)
+    output_text = raw.get("output") or raw.get("text") or raw.get("message") or ""
+
+    # Etape 3 : extraire tous les blocs de code Java
+    code_blocks = _CODE_BLOCK_RE.findall(output_text)
+    corrected_code = "\n\n".join(block.strip() for block in code_blocks)
+
+    # Etape 4 : supprimer les blocs de code pour isoler le feedback
+    explanations = _CODE_BLOCK_RE.sub("", output_text).strip()
+    explanations = re.sub(r"\n{3,}", "\n\n", explanations).strip()
+
+    # Etape 5 : extraire le score numerique et calculer la mention
+    score_match = _SCORE_RE.search(output_text)
+    score = int(score_match.group(1)) if score_match else int(raw.get("score") or 75)
+    score = max(0, min(100, score))
+
+    return {
+        "corrected_code": corrected_code,
+        "explanations":   explanations,
+        "score":          score,
+        "grade":          _score_to_grade(score),
+        ...
+    }
+\end{lstlisting}
+
+Le drapeau \texttt{re.DOTALL} est crucial~: sans lui, le métacaractère \texttt{.} ne correspondrait pas aux sauts de ligne présents dans le corps du code Java, rendant le pattern inopérant sur des blocs multi-lignes.
+
+\subsubsection{Conversion score $\rightarrow$ mention}
+
+La fonction \texttt{\_score\_to\_grade()} applique une table de correspondance linéaire~:
+
+\begin{table}[H]
+\centering
+\begin{tabular}{cc}
+\toprule
+\textbf{Plage de score} & \textbf{Mention} \\
+\midrule
+$[90, 100]$ & A+ \\
+$[80, 89]$  & A  \\
+$[70, 79]$  & B  \\
+$[60, 69]$  & C  \\
+$[50, 59]$  & D  \\
+$[0, 49]$   & F  \\
+\bottomrule
+\end{tabular}
+\caption{Table de correspondance score/mention}
+\end{table}
+
+\subsection{Les agents du SMA}
+
+Le workflow n8n coordonne trois agents spécialisés dont les rôles sont complémentaires~:
+
+\subsubsection{Agent Clean Coder}
+
+Cet agent constitue le moteur d'analyse technique du système. Son rôle est~:
+\begin{itemize}
+  \item D'inspecter le code Java soumis à la lumière des règles Clean Code extraites de la base RAG (Qdrant).
+  \item De produire une \textbf{version corrigée du code}, encadrée dans un bloc \texttt{```java...```}, qui sera extraite par la regex \texttt{\_CODE\_BLOCK\_RE}.
+  \item De lister les \textbf{violations détectées} avec leur niveau de sévérité~: \texttt{CRITICAL}, \texttt{HIGH}, \texttt{MEDIUM}, \texttt{LOW}.
+  \item De relever les \textbf{points positifs} du code soumis.
+\end{itemize}
+
+\subsubsection{Agent Mentor Socratique}
+
+Cet agent incarne la dimension pédagogique du système. Inspiré de la méthode socratique, il ne livre pas de solution directe mais adopte une posture de guidage~:
+\begin{itemize}
+  \item Il formule des \textbf{questions ouvertes} incitant l'étudiant à réfléchir aux raisons des violations identifiées.
+  \item Il explique le \textbf{pourquoi} des règles Clean Code plutôt que de se limiter au \textbf{quoi} corriger.
+  \item Son feedback constitue la composante \texttt{explanations} renvoyée au template Django après suppression des blocs de code.
+\end{itemize}
+
+Cette distinction est essentielle~: là où l'Agent Clean Coder répond à la question \emph{«~Qu'est-ce qui ne va pas~?~»}, le Mentor Socratique répond à la question \emph{«~Pourquoi est-ce que ça ne va pas, et comment puis-je y réfléchir~?~»}.
+
+\subsubsection{Agent de Scoring}
+
+Cet agent synthétise les résultats des deux agents précédents pour produire~:
+\begin{itemize}
+  \item Un \textbf{score numérique sur 100}, inséré dans le texte sous la forme \texttt{"Score : XX/100"} et extrait par la regex \texttt{\_SCORE\_RE}.
+  \item Une \textbf{mention alphabétique} (A+ à F) calculée par \texttt{\_score\_to\_grade()}.
+\end{itemize}
+
+\subsection{Pipeline RAG (Retrieval-Augmented Generation)}
+
+Le pipeline RAG fonctionne en deux phases~:
+
+\begin{enumerate}
+  \item \textbf{Phase d'indexation (hors-ligne)} : Le document \texttt{clean-code.pdf} est découpé en fragments (\emph{chunks}), transformé en vecteurs d'embeddings par un modèle d'encodage, et stocké dans Qdrant (port 6333).
+
+  \item \textbf{Phase de récupération (en-ligne)} : Lors de chaque analyse, les agents interrogent Qdrant avec une requête vectorielle construite à partir du code soumis. Les $k$ fragments les plus proches sémantiquement sont récupérés et injectés dans le contexte du LLM Ollama, garantissant des réponses ancrées dans des règles documentées.
+\end{enumerate}
+
+Ce mécanisme réduit significativement les \emph{hallucinations} du LLM~: au lieu de générer des recommandations de mémoire, l'agent s'appuie sur des extraits textuels vérifiables issus de l'ouvrage de référence.
+
+\newpage
+
+% ─────────────────────────────────────────────────────────────────────────────
+\section{Résultats et Tests}
+% ─────────────────────────────────────────────────────────────────────────────
+
+\subsection{Exemple d'analyse — Code Java soumis}
+
+Considérons le code Java suivant soumis par un étudiant~:
+
+\begin{lstlisting}[language=Java, caption={Code Java soumis — violations Clean Code intentionnelles}]
+public class Calc {
+    public int f(int a, int b, String type) {
+        int r = 0;
+        // fait des trucs
+        if (type == "add") r = a + b;
+        else if (type == "sub") r = a - b;
+        else if (type == "mul") r = a * b;
+        else if (type == "div") r = a / b;
+        return r;
+    }
+}
+\end{lstlisting}
+
+Ce code présente plusieurs violations Clean Code~:
+\begin{itemize}
+  \item Noms de classe (\texttt{Calc}), de méthode (\texttt{f}) et de variables (\texttt{r}) non descriptifs.
+  \item Comparaison de \texttt{String} par \texttt{==} au lieu de \texttt{.equals()} (bug potentiel en Java).
+  \item Absence de gestion de la division par zéro.
+  \item Commentaire inutile (\texttt{// fait des trucs}).
+  \item Méthode violant le principe de responsabilité unique (SRP).
+\end{itemize}
+
+\subsection{Sortie générée par le SMA}
+
+\subsubsection{Code corrigé (Agent Clean Coder)}
+
+\begin{lstlisting}[language=Java, caption={Code Java corrigé produit par l'Agent Clean Coder}]
+public class Calculator {
+
+    public int compute(int firstOperand, int secondOperand, String operation) {
+        return switch (operation) {
+            case "add" -> firstOperand + secondOperand;
+            case "sub" -> firstOperand - secondOperand;
+            case "mul" -> firstOperand * secondOperand;
+            case "div" -> divideWithGuard(firstOperand, secondOperand);
+            default    -> throw new IllegalArgumentException(
+                              "Operation inconnue : " + operation);
+        };
+    }
+
+    private int divideWithGuard(int dividend, int divisor) {
+        if (divisor == 0) {
+            throw new ArithmeticException("Division par zero interdite.");
+        }
+        return dividend / divisor;
+    }
+}
+\end{lstlisting}
+
+\subsubsection{Feedback pédagogique (Agent Mentor Socratique)}
+
+\begin{mdframed}[backgroundcolor=gray!10, linecolor=MidnightBlue!60]
+\textit{«~Que se passe-t-il selon vous lorsque Java compare deux chaînes de caractères avec l'opérateur \texttt{==}~? Est-ce qu'il compare leur contenu ou leur référence en mémoire~? Que se passerait-il si l'utilisateur créait sa propre chaîne \texttt{"add"} différemment~?
+
+Quelle serait la responsabilité idéale d'une méthode dans une classe \texttt{Calculator}~? Une méthode qui gère l'addition, la soustraction, la multiplication ET la division respecte-t-elle ce principe~?~»}
+\end{mdframed}
+
+\subsubsection{Score et mention}
+
+\begin{center}
+\begin{tcolorbox}[colback=MidnightBlue!8, colframe=MidnightBlue, width=0.45\linewidth,
+                  title={\bfseries Évaluation automatique}]
+  \centering
+  \Large\textbf{Score : 38 / 100}\\[0.3em]
+  \Large\textbf{Mention : F}\\[0.5em]
+  \normalsize Violations critiques détectées
+\end{tcolorbox}
+\end{center}
+
+\subsection{Analyse de la coloration syntaxique}
+
+L'interface web intègre la bibliothèque \textbf{Highlight.js 11.9} pour afficher le code source original et le code corrigé avec coloration syntaxique Java. Le rendu se fait côté client en JavaScript, sans traitement supplémentaire côté serveur. Les deux zones sont affichées en parallèle (comparaison côte à côte), permettant à l'étudiant de visualiser immédiatement les différences entre sa version et la version corrigée.
+
+\subsection{Statuts des agents}
+
+L'interface affiche le statut de chaque agent sous forme de badges colorés~:
+\begin{itemize}
+  \item \textbf{Success} (vert)~: l'agent a produit une réponse valide.
+  \item \textbf{Fallback} (orange)~: l'agent a rencontré une limitation mais a produit un résultat partiel.
+  \item \textbf{Error} (rouge)~: l'agent n'a pas pu traiter la requête.
+\end{itemize}
+
+Ces statuts sont extraits du champ \texttt{agents\_status} de la réponse n8n normalisée.
+
+\subsection{Limites observées lors des tests}
+
+\begin{itemize}
+  \item \textbf{Latence au démarrage} : Le premier appel après lancement d'Ollama prend 4 à 5 minutes (\emph{cold start}). Les appels suivants tirent parti du modèle déjà chargé en mémoire et répondent en 30 à 90 secondes.
+  \item \textbf{Cohérence du score} : Pour un même code, le score peut varier de ±5 points entre deux appels successifs, en raison de la nature stochastique de la génération LLM (\emph{temperature} $> 0$).
+  \item \textbf{Format de la réponse} : Si l'agent n8n omet les délimiteurs \texttt{```java...```}, la regex \texttt{\_CODE\_BLOCK\_RE} ne capture rien et \texttt{corrected\_code} reste vide. Un mécanisme de fallback affiche alors l'intégralité du texte brut.
+\end{itemize}
+
+\newpage
+
+% ─────────────────────────────────────────────────────────────────────────────
+\section{Conclusion}
+% ─────────────────────────────────────────────────────────────────────────────
+
+\subsection{Apports du projet}
+
+Le projet \textbf{Mentor Clean Code} démontre la faisabilité d'un système de mentorat automatisé fondé sur une architecture multi-agents et un pipeline RAG, déployable entièrement en local. Les principaux apports sont~:
+
+\begin{itemize}
+  \item \textbf{Pédagogique} : La distinction entre un agent correcteur (Clean Coder) et un agent guidant (Mentor Socratique) reflète une approche réfléchie de l'apprentissage~: l'étudiant reçoit à la fois la correction et la compréhension.
+
+  \item \textbf{Technique} : L'intégration de n8n comme orchestrateur permet de modifier le comportement du SMA (ajouter un agent, changer de modèle) sans toucher au code Django, offrant une séparation nette entre l'interface et la logique métier.
+
+  \item \textbf{Fiabilité} : Le pipeline RAG ancre les réponses dans un corpus documenté (\texttt{clean-code.pdf}), réduisant les hallucinations du LLM et rendant les retours plus crédibles aux yeux des étudiants.
+
+  \item \textbf{Robustesse} : La gestion exhaustive des erreurs dans \texttt{views.py} (timeout, connexion, HTTP, JSON, asynchrone) assure une expérience utilisateur dégradée gracieusement plutôt qu'une page d'erreur brute.
+\end{itemize}
+
+\subsection{Limites et perspectives}
+
+\begin{table}[H]
+\centering
+\begin{tabularx}{\linewidth}{X X}
+\toprule
+\textbf{Limite identifiée} & \textbf{Perspective d'amélioration} \\
+\midrule
+Latence importante (4-5 min au démarrage) &
+Pré-charger le modèle Ollama au démarrage du serveur Django \\
+
+Variabilité du score entre deux appels &
+Fixer la \emph{temperature} à 0 dans le nœud Ollama de n8n \\
+
+Support limité à Java &
+Étendre le formulaire et le prompt système à Python, C++ \\
+
+Absence de persistance des soumissions &
+Utiliser le répertoire \texttt{submissions/} et enregistrer les analyses en base de données \\
+
+Déploiement uniquement local &
+Conteneuriser l'ensemble (Docker Compose~: Django + n8n + Qdrant + Ollama) \\
+\bottomrule
+\end{tabularx}
+\caption{Synthèse des limites et pistes d'amélioration}
+\end{table}
+
+\subsection{Bilan personnel}
+
+Ce projet nous a permis d'appréhender de manière concrète plusieurs concepts avancés du domaine de l'IA appliquée~: la construction d'un pipeline RAG avec une base vectorielle, l'orchestration d'agents IA spécialisés via un outil de \emph{workflow automation}, ainsi que l'intégration d'un LLM local dans une application web métier. La principale difficulté rencontrée a été la synchronisation entre Django et n8n~: la gestion du timeout et la détection du mode asynchrone ont nécessité une compréhension fine du comportement du webhook n8n. Ce défi, résolu par une combinaison d'expressions régulières et d'une valeur de timeout empiriquement calibrée, illustre l'importance de tester rigoureusement les interfaces entre composants hétérogènes dans une architecture distribuée.
+
+\vspace{2cm}
+\hrule
+\vspace{0.5cm}
+\begin{center}
+\textit{Rapport rédigé par Douaa Soualhine \& Douae Malak — EMSI, 2025--2026}
+\end{center}
+
+\end{document}

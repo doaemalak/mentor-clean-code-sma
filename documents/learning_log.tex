@@ -1,0 +1,535 @@
+% ============================================================
+%  Learning Log — Mentor Clean Code
+%  Compilé avec pdfLaTeX ou XeLaTeX sur Overleaf
+% ============================================================
+\documentclass[12pt,a4paper]{article}
+
+% ── Encodage & langue ────────────────────────────────────────
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[french]{babel}
+
+% ── Mise en page ─────────────────────────────────────────────
+\usepackage[top=2.5cm,bottom=2.5cm,left=2.5cm,right=2.5cm]{geometry}
+\usepackage{setspace}
+\onehalfspacing
+
+% ── Typographie ──────────────────────────────────────────────
+\usepackage{lmodern}
+\usepackage{microtype}
+
+% ── Couleurs ─────────────────────────────────────────────────
+\usepackage[dvipsnames]{xcolor}
+
+% ── Boîtes colorées ──────────────────────────────────────────
+\usepackage{tcolorbox}
+\tcbuselibrary{skins,breakable}
+
+% ── Cadres colorés (symptôme / cause / résolution) ───────────
+\usepackage{mdframed}
+
+% ── Coloration syntaxique ────────────────────────────────────
+\usepackage{listings}
+
+% ── Tableaux ─────────────────────────────────────────────────
+\usepackage{booktabs}
+\usepackage{tabularx}
+\usepackage{array}
+
+% ── Listes ───────────────────────────────────────────────────
+\usepackage{enumitem}
+
+% ── Liens hypertexte (chargé en dernier) ─────────────────────
+\usepackage[colorlinks=true,linkcolor=MidnightBlue,urlcolor=MidnightBlue]{hyperref}
+
+% ── En-têtes et pieds de page ────────────────────────────────
+\usepackage{fancyhdr}
+\pagestyle{fancy}
+\fancyhf{}
+\rhead{\textit{Learning Log --- Mentor Clean Code}}
+\lhead{\textit{EMSI --- 2025/2026}}
+\cfoot{\thepage}
+\renewcommand{\headrulewidth}{0.4pt}
+
+% ── Titres de section ────────────────────────────────────────
+\usepackage{titlesec}
+\titleformat{\section}
+  {\Large\bfseries\color{MidnightBlue}}{\thesection.}{0.8em}{}
+  [\vspace{-0.3em}\rule{\linewidth}{0.5pt}]
+\titleformat{\subsection}
+  {\large\bfseries\color{MidnightBlue!80}}{\thesubsection.}{0.6em}{}
+
+% ============================================================
+%  Style listings (thème sombre)
+% ============================================================
+\definecolor{codebg}{HTML}{1E293B}
+\definecolor{codetext}{HTML}{E2E8F0}
+\definecolor{codecomment}{HTML}{64748B}
+\definecolor{codekeyword}{HTML}{38BDF8}
+\definecolor{codestring}{HTML}{A3E635}
+\definecolor{codenumber}{HTML}{94A3B8}
+
+\lstdefinestyle{dark}{
+  backgroundcolor=\color{codebg},
+  basicstyle=\ttfamily\small\color{codetext},
+  commentstyle=\color{codecomment}\itshape,
+  keywordstyle=\color{codekeyword}\bfseries,
+  stringstyle=\color{codestring},
+  numberstyle=\tiny\color{codenumber},
+  numbers=left,
+  numbersep=8pt,
+  breaklines=true,
+  breakatwhitespace=false,
+  tabsize=4,
+  showstringspaces=false,
+  frame=single,
+  rulecolor=\color{codekeyword!40},
+  captionpos=b,
+  xleftmargin=12pt,
+}
+\lstset{style=dark}
+
+% ============================================================
+%  Environnements Symptôme / Cause Racine / Résolution
+%  (ENVIRONNEMENTS, pas des \newcommand — obligatoire pour
+%   pouvoir contenir des lstlisting à l'intérieur)
+% ============================================================
+\newenvironment{symptombox}{%
+  \begin{mdframed}[
+    backgroundcolor=BrickRed!6,
+    linecolor=BrickRed!50,
+    linewidth=1pt,
+    innertopmargin=6pt,
+    innerbottommargin=6pt,
+    innerleftmargin=8pt,
+    innerrightmargin=8pt,
+  ]
+  {\bfseries\color{BrickRed}Sympt\^{o}me\,:}\par\smallskip
+}{%
+  \end{mdframed}%
+}
+
+\newenvironment{causebox}{%
+  \begin{mdframed}[
+    backgroundcolor=orange!7,
+    linecolor=orange!60,
+    linewidth=1pt,
+    innertopmargin=6pt,
+    innerbottommargin=6pt,
+    innerleftmargin=8pt,
+    innerrightmargin=8pt,
+  ]
+  {\bfseries\color{BurntOrange}Cause Racine\,:}\par\smallskip
+}{%
+  \end{mdframed}%
+}
+
+\newenvironment{resolutionbox}{%
+  \begin{mdframed}[
+    backgroundcolor=ForestGreen!5,
+    linecolor=ForestGreen!50,
+    linewidth=1pt,
+    innertopmargin=6pt,
+    innerbottommargin=6pt,
+    innerleftmargin=8pt,
+    innerrightmargin=8pt,
+  ]
+  {\bfseries\color{ForestGreen}R\'{e}solution\,:}\par\smallskip
+}{%
+  \end{mdframed}%
+}
+
+% ============================================================
+\begin{document}
+% ============================================================
+
+% ── Page de titre ────────────────────────────────────────────
+\begin{titlepage}
+  \centering
+  \vspace*{1cm}
+  {\scshape\Large \'{E}cole Marocaine des Sciences de l'Ing\'{e}nieur (EMSI)\par}
+  \vspace{0.3cm}
+  {\large Fili\`{e}re\,: Ing\'{e}nierie de l'Intelligence Artificielle\par}
+  \vspace{1.5cm}
+  \rule{\linewidth}{1.5pt}\\[0.5em]
+  {\Huge\bfseries\color{MidnightBlue}Learning Log\par}
+  \vspace{0.3cm}
+  {\Large D\'{e}fis Techniques et R\'{e}solutions\par}
+  \vspace{0.2cm}
+  {\large\itshape Projet\,: Mentor Clean Code --- Syst\`{e}me Multi-Agents\par}
+  \rule{\linewidth}{1.5pt}
+  \vspace{1.5cm}
+  \begin{tcolorbox}[
+    colback=MidnightBlue!5,
+    colframe=MidnightBlue,
+    width=0.68\linewidth,
+    title={\bfseries R\'{e}alis\'{e} par},
+    fonttitle=\color{white},
+    coltitle=white,
+  ]
+    \centering
+    \textbf{Douaa Soualhine}\\[0.4em]
+    \textbf{Douae Malak}
+  \end{tcolorbox}
+  \vfill
+  {\large 15 mai 2026\par}
+\end{titlepage}
+
+\tableofcontents
+\newpage
+
+% ============================================================
+\section*{Introduction}
+\addcontentsline{toc}{section}{Introduction}
+% ============================================================
+
+Ce journal d'apprentissage retrace les cinq d\'{e}fis techniques majeurs
+rencontr\'{e}s lors du d\'{e}veloppement de la plateforme
+\textbf{Mentor Clean Code}, un syst\`{e}me multi-agents orchestrant
+Django, n8n, Ollama et Qdrant pour l'analyse p\'{e}dagogique automatis\'{e}e
+de code Java.
+
+Chaque entr\'{e}e suit la structure analytique suivante\,:
+\textbf{Sympt\^{o}me} $\rightarrow$
+\textbf{Cause Racine} $\rightarrow$
+\textbf{R\'{e}solution}.
+
+\newpage
+
+% ============================================================
+\section{D\'{e}synchronisation du Webhook n8n}
+% ============================================================
+
+\begin{symptombox}
+L'interface Django affichait syst\'{e}matiquement le message
+\texttt{"Configuration n8n requise"} et la r\'{e}ponse HTTP brute contenait\,:
+\begin{lstlisting}[language={}]
+{ "message": "Workflow was started" }
+\end{lstlisting}
+Le pipeline retournait cette r\'{e}ponse en quelques millisecondes,
+avant tout traitement par les agents IA.
+\end{symptombox}
+
+\medskip
+
+\begin{causebox}
+Le n\oe ud \textbf{Webhook} \'{e}tait configur\'{e} en mode
+\texttt{Immediately} (anciennement \texttt{On Received}).
+Dans ce mode, n8n acquitte la requ\^{e}te HTTP d\`{e}s sa r\'{e}ception
+et ex\'{e}cute le workflow de fa\c{c}on \textbf{asynchrone}.
+Django recevait un accus\'{e} de r\'{e}ception vide au lieu du r\'{e}sultat.
+
+Ce comportement est d\'{e}tect\'{e} dans \texttt{views.py}
+par l'expression r\'{e}guli\`{e}re\,:
+\begin{lstlisting}[language=Python]
+_ASYNC_PATTERNS = re.compile(
+    r"workflow was started|execution started|accepted",
+    re.IGNORECASE,
+)
+\end{lstlisting}
+\end{causebox}
+
+\medskip
+
+\begin{resolutionbox}
+Modification du param\`{e}tre \textbf{Response Mode} du n\oe ud Webhook\,:
+
+\begin{center}
+\begin{tabular}{cc}
+\toprule
+\textbf{Avant} & \textbf{Apr\`{e}s} \\
+\midrule
+\texttt{Immediately} & \texttt{Using Respond to Webhook Node} \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+Ce mode maintient la connexion HTTP ouverte jusqu'\`{a} ce qu'un n\oe ud
+\textbf{Respond to Webhook} explicite soit atteint.
+En compl\'{e}ment, \texttt{REQUEST\_TIMEOUT} a \'{e}t\'{e} fix\'{e} \`{a}
+\textbf{300 secondes} pour absorber la latence du cold-start d'Ollama
+(3--5 minutes)\,:
+\begin{lstlisting}[language=Python]
+REQUEST_TIMEOUT = 300  # Ollama cold-start ~ 4-5 min
+\end{lstlisting}
+\end{resolutionbox}
+
+\newpage
+
+% ============================================================
+\section{Erreur de Mapping des Variables}
+% ============================================================
+
+\begin{symptombox}
+Le n\oe ud AI~Agent retournait \texttt{"No prompt specified"} dans les
+logs n8n. L'analyse \'{e}tait interrompue d\`{e}s le premier agent.
+\end{symptombox}
+
+\medskip
+
+\begin{causebox}
+Conflit de nommage entre les deux syst\`{e}mes\,:
+
+\begin{center}
+\begin{tabular}{lll}
+\toprule
+\textbf{Syst\`{e}me} & \textbf{Nom de variable} & \textbf{Statut} \\
+\midrule
+Django \texttt{views.py}      & \texttt{source\_code} & Cl\'{e} r\'{e}elle envoy\'{e}e \\
+Expression n8n (avant)        & \texttt{\$json.code}  & Champ \textbf{inexistant} \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+Le payload Django \'{e}tait correct\,:
+\begin{lstlisting}[language=Python]
+payload = {
+    "student_id" : student_id,
+    "language"   : "java",
+    "source_code": original_code,  # cle reelle
+}
+\end{lstlisting}
+Mais n8n r\'{e}f\'{e}ren\c{c}ait \texttt{\$json.code}, produisant
+\texttt{undefined} comme prompt transmis au LLM.
+\end{causebox}
+
+\medskip
+
+\begin{resolutionbox}
+Alignement de l'expression n8n sur le nom de cl\'{e} effectif\,:
+\begin{lstlisting}[language={}]
+// Avant (incorrect)
+{{ $json.code }}
+
+// Apres (correct)
+{{ $json.source_code }}
+\end{lstlisting}
+Correction appliqu\'{e}e dans le \textbf{System Message} et le
+\textbf{User Message} de chaque n\oe ud AI~Agent.
+Validation effectu\'{e}e via l'onglet \textbf{Input} en mode Test.
+\end{resolutionbox}
+
+\newpage
+
+% ============================================================
+\section{Saturation des Ressources GPU/CPU (Ollama)}
+% ============================================================
+
+\begin{symptombox}
+Lors de l'ex\'{e}cution simultan\'{e}e des trois agents,
+Ollama retournait\,:
+\begin{lstlisting}[language={}]
+Error: model is already loaded
+Error: context length exceeded
+Ollama process killed (OOM)
+\end{lstlisting}
+Les r\'{e}sultats \'{e}taient non reproductibles
+(environ 60\,\% de succ\`{e}s).
+\end{symptombox}
+
+\medskip
+
+\begin{causebox}
+L'architecture initiale lan\c{c}ait les trois agents en
+\textbf{parall\`{e}le}. Or, Ollama ex\'{e}cute un seul mod\`{e}le LLM
+\`{a} la fois. Trois inf\'{e}rences simultan\'{e}es provoquaient\,:
+\begin{itemize}[noitemsep, topsep=3pt]
+  \item des conflits d'acc\`{e}s au mod\`{e}le en VRAM/RAM,
+  \item un d\'{e}bordement m\'{e}moire (OOM) sur machines sans GPU d\'{e}di\'{e},
+  \item une d\'{e}gradation de qualit\'{e} par interruption du contexte.
+\end{itemize}
+\end{causebox}
+
+\medskip
+
+\begin{resolutionbox}
+Refactoring du workflow\,: passage d'une architecture
+\textbf{parall\`{e}le} \`{a} une architecture \textbf{s\'{e}quentielle}\,:
+
+\begin{center}
+\texttt{Webhook} $\rightarrow$
+\texttt{AI Agent} $\rightarrow$
+\texttt{AI Agent1} $\rightarrow$
+\texttt{AI Agent2} $\rightarrow$
+\texttt{Respond}
+\end{center}
+
+Chaque agent attend la fin du pr\'{e}c\'{e}dent. Cette approche garantit
+qu'Ollama ne traite jamais plus d'une requ\^{e}te simultan\'{e}ment,
+portant le taux de succ\`{e}s de 60\,\% \`{a} \textbf{100\,\%}.
+\end{resolutionbox}
+
+\newpage
+
+% ============================================================
+\section{Invalidit\'{e} JSON due aux Caract\`{e}res Sp\'{e}ciaux}
+% ============================================================
+
+\begin{symptombox}
+Du code Java contenant des guillemets doubles provoquait une erreur
+HTTP~500. Django levait\,:
+\begin{lstlisting}[language=Python]
+except (json.JSONDecodeError, ValueError):
+    error = "La reponse de n8n n'est pas un JSON valide."
+\end{lstlisting}
+\end{symptombox}
+
+\medskip
+
+\begin{causebox}
+En mode \textbf{Raw JSON}, n8n interpolait les expressions
+textuellement. Un code Java tel que\,:
+\begin{lstlisting}[language=Java]
+String msg = "Erreur : \"valeur\" inattendue";
+\end{lstlisting}
+produisait un JSON invalide\,: les guillemets internes n'\'{e}taient
+pas \'{e}chapp\'{e}s, ce qui cassait la structure JSON envoy\'{e}e \`{a} Django.
+\end{causebox}
+
+\medskip
+
+\begin{resolutionbox}
+Remplacement du mode \textbf{Raw JSON} par le mode
+\textbf{Using Fields Below} dans le n\oe ud Respond to Webhook.
+n8n s\'{e}rialise alors chaque valeur ind\'{e}pendamment via son moteur
+JavaScript interne, appliquant l'\'{e}chappement automatique
+(\texttt{"} $\rightarrow$ \texttt{\textbackslash"}).
+
+\begin{center}
+\begin{tabular}{ll}
+\toprule
+\textbf{Champ} & \textbf{Expression} \\
+\midrule
+\texttt{corrected\_code}  &
+  \texttt{\{\{ \$node['AI Agent1'].json.output \}\}} \\
+\texttt{mentor\_feedback} &
+  \texttt{\{\{ \$node['AI Agent2'].json.output \}\}} \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+C\^{o}t\'{e} Django, \texttt{\_normalize\_response()} lit ces cl\'{e}s
+directement sans regex\,:
+\begin{lstlisting}[language=Python]
+corrected_code  = str(raw.get("corrected_code")  or "").strip()
+mentor_feedback = str(raw.get("mentor_feedback") or "").strip()
+\end{lstlisting}
+Le \texttt{str(\ldots).strip()} prot\`{e}ge contre les valeurs
+\texttt{null} qu'un agent en \'{e}chec peut retourner.
+\end{resolutionbox}
+
+\newpage
+
+% ============================================================
+\section{Gestion des D\'{e}pendances (\texttt{pyproject.toml})}
+% ============================================================
+
+\begin{symptombox}
+Le fichier \texttt{requirements.txt} ne listait que deux paquets
+(\texttt{django}, \texttt{requests}). Reproduire l'environnement
+sur une nouvelle machine n\'{e}cessitait une installation manuelle
+sujette aux conflits de versions.
+\end{symptombox}
+
+\medskip
+
+\begin{causebox}
+Absence d'un fichier de configuration centralis\'{e} documentant\,:
+les d\'{e}pendances Python compl\`{e}tes avec contraintes de version,
+les m\'{e}tadonn\'{e}es du projet, et la configuration des outils
+de qualit\'{e} de code (linter, formateur, tests).
+\end{causebox}
+
+\medskip
+
+\begin{resolutionbox}
+Cr\'{e}ation d'un \texttt{pyproject.toml} conforme au standard
+\textbf{PEP\,517/518}\,:
+\begin{lstlisting}[language={}]
+[project]
+name    = "mentor-cleancode-sma"
+version = "1.0.0"
+dependencies = [
+  "django>=5.0,<6.0",
+  "requests>=2.31",
+  "qdrant-client>=1.9",
+  "ollama>=0.2",
+  "sentence-transformers>=3.0",
+  "pypdf>=4.0",
+  "langchain>=0.2",
+  "matplotlib>=3.8",
+]
+
+[project.optional-dependencies]
+dev = ["pytest>=8.0", "black>=24.0", "ruff>=0.4"]
+
+[tool.pytest.ini_options]
+DJANGO_SETTINGS_MODULE = "mentor_cleancode.settings"
+\end{lstlisting}
+Les d\'{e}pendances d'infrastructure non-Python (n8n, Ollama, Qdrant)
+sont document\'{e}es en commentaires avec leurs commandes d'installation,
+assurant une reproductibilit\'{e} compl\`{e}te de l'environnement.
+\end{resolutionbox}
+
+\newpage
+
+% ============================================================
+\section*{Conclusion --- Comp\'{e}tences Acquises}
+\addcontentsline{toc}{section}{Conclusion}
+% ============================================================
+
+\begin{tcolorbox}[
+  colback=MidnightBlue!5,
+  colframe=MidnightBlue,
+  title={\bfseries Bilan des comp\'{e}tences},
+  fonttitle=\color{white},
+  coltitle=white,
+  breakable,
+  arc=4pt,
+]
+
+\textbf{Orchestration de flux multi-agents.}
+La r\'{e}solution des d\'{e}fis~1 et~3 a impos\'{e} une compr\'{e}hension
+fine du cycle de vie d'un workflow n8n\,: propagation des donn\'{e}es
+entre n\oe uds, modes de r\'{e}ponse synchrone vs asynchrone, et gestion
+des d\'{e}pendances d'ex\'{e}cution. L'architecture s\'{e}quentielle
+adopt\'{e}e refl\`{e}te un pattern essentiel\,:
+\emph{ne jamais supposer la disponibilit\'{e} concurrente d'une ressource
+partag\'{e}e}.
+
+\medskip
+\textbf{Gestion d'un LLM local (Ollama).}
+Int\'{e}grer Ollama dans un pipeline de production a mis en \'{e}vidence
+les contraintes sp\'{e}cifiques des LLM locaux\,: latence de cold-start,
+gestion de la m\'{e}moire VRAM, et sensibilit\'{e} au format du prompt.
+La calibration empirique du timeout (300\,s) est une d\'{e}cision
+d'ing\'{e}nierie issue directement de l'observation des comportements
+r\'{e}els du syst\`{e}me.
+
+\medskip
+\textbf{Robustesse et gestion des erreurs.}
+Le bloc \texttt{try/except} \`{a} cinq branches dans \texttt{views.py}
+et les deux formats de r\'{e}ponse dans
+\texttt{\_normalize\_response()} illustrent le principe de
+\emph{d\'{e}fense en profondeur}\,: chaque couche anticipe les
+d\'{e}faillances des couches adjacentes.
+
+\medskip
+\textbf{Interop\'{e}rabilit\'{e} Python $\leftrightarrow$ JavaScript.}
+Les d\'{e}fis~2 et~4 ont r\'{e}v\'{e}l\'{e} l'importance de la
+coh\'{e}rence des contrats de donn\'{e}es entre syst\`{e}mes
+h\'{e}t\'{e}rog\`{e}nes\,: nommer explicitement les champs, valider
+les entr\'{e}es aux fronti\`{e}res du syst\`{e}me et documenter les
+formats d'\'{e}change sont des pratiques d\'{e}sormais int\'{e}gr\'{e}es
+\`{a} notre d\'{e}marche de d\'{e}veloppement.
+
+\end{tcolorbox}
+
+\vspace{2cm}
+\hrule
+\vspace{0.6cm}
+\begin{center}
+  \textit{Douaa Soualhine \& Douae Malak --- EMSI, 2025--2026}
+\end{center}
+
+\end{document}

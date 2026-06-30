@@ -1,0 +1,65 @@
+# ── Python ──────────────────────────────────────────────────────
+__pycache__/
+*.py[cod]
+*.pyo
+*.pyd
+.Python
+*.egg-info/
+dist/
+build/
+*.egg
+
+# Environnements virtuels
+venv/
+env/
+.venv/
+.env/
+
+# Variables d'environnement
+.env
+.env.*
+*.env
+
+# ── Django ───────────────────────────────────────────────────────
+db.sqlite3
+*.sqlite3
+/staticfiles/
+/media/
+
+# ── Node / n8n ───────────────────────────────────────────────────
+node_modules/
+npm-debug.log*
+yarn-error.log*
+package-lock.json
+
+# ── n8n data (DB locale, logs, credentials) ──────────────────────
+n8n_data/database.sqlite
+n8n_data/database.sqlite-shm
+n8n_data/database.sqlite-wal
+n8n_data/databasePV.sqlite
+n8n_data/*.log
+n8n_data/config
+n8n_data/storage/
+
+# ── Qdrant storage (vecteurs locaux) ─────────────────────────────
+qdrant_storage/
+
+# ── Éditeurs & IDE ───────────────────────────────────────────────
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# ── OS ───────────────────────────────────────────────────────────
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# ── Logs & temporaires ───────────────────────────────────────────
+*.log
+*.tmp
+*.bak
+
+# ── Documents confidentiels (grandes binaires à exclure si besoin)
+# documents/clean-code.pdf   # décommenter pour exclure le PDF
